@@ -1,6 +1,7 @@
 import importlib.machinery
 import importlib.util
 import inspect
+import json
 import os
 import queue
 import sys
@@ -415,6 +416,36 @@ def _preinstall_google_namespace():
     _stage("google namespace preinstalled (skips pkg_resources): "
            f"{[os.path.dirname(p) for p in paths]}")
     return True
+
+
+def _ensure_android_hotfix(server_dir):
+    """Mirror Windows hotfix entries to Android.
+
+    The vendored misc/hotfix.json only lists the versions the upstream packager
+    ran on Windows (e.g. OSBETAWin4.8.51). When an Android client asks
+    /query_gateway with its own version string (OSBETAAndroid4.8.51), the
+    dispatch server misses hotfix[version], the HoYo fallback rejects the
+    version, and the endpoint returns 500 — the game reports network error
+    10001. Android and Windows share the same asset URLs, so copy each
+    Windows entry to its Android counterpart when it is missing.
+    """
+    path = os.path.join(server_dir, "misc", "hotfix.json")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            hotfix = json.load(f)
+        added = []
+        for key, value in list(hotfix.items()):
+            if "Win" in key:
+                android_key = key.replace("Win", "Android")
+                if android_key not in hotfix:
+                    hotfix[android_key] = value
+                    added.append(android_key)
+        if added:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(hotfix, f, indent=4, ensure_ascii=False)
+            _stage(f"hotfix: added Android entries {', '.join(added)}")
+    except BaseException as exc:
+        _stage(f"hotfix patch skipped: {exc!r}")
 
 
 def _load_server_module(server_dir):
@@ -939,6 +970,7 @@ def start(server_dir, invalid_password_message="The server password is incorrect
             # copies from_json off DataClassJsonMixin at decoration time.
             _report_decode_cache = _install_decode_cache(server_dir)
             _log_protobuf_backend()
+            _ensure_android_hotfix(server_dir)
             started = _perf_counter()
             module = _load_server_module(server_dir)
             _stage(f"Imported ppSR server module in {(_perf_counter() - started) * 1000:.0f} ms")

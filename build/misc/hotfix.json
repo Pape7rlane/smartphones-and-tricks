@@ -52,5 +52,14 @@
         "ifix_url": "https://autopatchos.starrails.com/ifix/BetaLive/output_0_40d2ce0253_6d871f8bca6eb4",
         "lua_version": "17658920",
         "ifix_version": "0"
+    },
+    "OSBETAAndroid4.8.51": {
+        "asset_bundle_url": "https://autopatchos.starrails.com/asb/BetaLive/output_17737891_770a83e574b1_9abd1bfbf22e74",
+        "asset_bundle_url_b": "https://autopatchos.starrails.com/asb/BetaLive/output_17658851_b64604b8683a_07ce3148725d2d",
+        "ex_resource_url": "https://autopatchos.starrails.com/design_data/BetaLive/output_17713515_842ce0c21fbd_e0ba89f35e2664",
+        "lua_url": "https://autopatchos.starrails.com/lua/BetaLive/output_17658920_fde650f08026_1b97150953314b",
+        "ifix_url": "https://autopatchos.starrails.com/ifix/BetaLive/output_0_40d2ce0253_6d871f8bca6eb4",
+        "lua_version": "17658920",
+        "ifix_version": "0"
     }
 }
