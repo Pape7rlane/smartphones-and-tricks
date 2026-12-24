@@ -1,10 +1,10 @@
 {
-  "latest_version_code": 23,
+  "latest_version_code": 24,
   "latest_version_name": "beta",
   "download_url": "https://pan.quark.cn/s/e99add200b01",
   "payload_url": "https://file.garden/aewBviVxx2XDWgM-/4.8.5X/build.zip",
   "unlock_code": "ppsr-beta-2026",
   "announcement_id": "ppsr-4.8.5x-20261224",
   "announcement_title": "ppSR 4.8.5X 更新说明",
-  "announcement_body": "更新内容\n\n服务端升级到 4.8.5X 适配 4.8.51 热更\n新增任务 剧情对话 聊天 好友 挑战 全局被动等玩法支持\n在工具里点检查更新 就能拉最新服务端文件\n更新会保留角色数据和日志 不会覆盖 persistent.json 和 freesr-data.json\n\n如有其他 APK 问题 请前往这几个 Q 群 1085189695 1005733656 1070054969"
+  "announcement_body": "更新内容\n\n服务端升级到 4.8.5X 适配 4.8.51 热更\n新增任务 剧情对话 聊天 好友 挑战 全局被动等玩法支持\n命途选择新增 终末 命途角色 艾莲 耀嘉音 失乡客 流萤•末光 开拓者•终末\n在工具里点检查更新 就能拉最新服务端文件\n更新会保留角色数据和日志 不会覆盖 persistent.json 和 freesr-data.json\n\n如有其他 APK 问题 请前往这几个 Q 群 1085189695 1005733656 1070054969"
 }

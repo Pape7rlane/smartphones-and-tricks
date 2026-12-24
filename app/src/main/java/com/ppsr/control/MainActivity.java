@@ -753,7 +753,7 @@ public class MainActivity extends Activity {
     private void chooseTrailblazer() {
         if (!ensureStorageAccess()) return;
         chooseConfig(ui(R.string.trailblazer_path), UiLanguage.array(this, R.array.trailblazer_path_labels),
-                new String[]{"Destruction", "Preservation", "Harmony", "Remembrance", "Elation"}, "tb_path");
+                new String[]{"Destruction", "Preservation", "Harmony", "Remembrance", "Elation", "Finality"}, "tb_path");
     }
 
     private void chooseMarch() {

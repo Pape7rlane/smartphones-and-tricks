@@ -7,21 +7,21 @@ import java.util.List;
 import java.util.Map;
 
 final class CharacterData {
-    static final String[] PATH_LABELS = {"毁灭", "巡猎", "智识", "同谐", "虚无", "存护", "丰饶", "记忆", "欢愉"};
-    static final String[] PATH_VALUES = {"Destruction", "Hunt", "Erudition", "Harmony", "Nihility", "Preservation", "Abundance", "Remembrance", "Elation"};
+    static final String[] PATH_LABELS = {"毁灭", "巡猎", "智识", "同谐", "虚无", "存护", "丰饶", "记忆", "欢愉", "终末"};
+    static final String[] PATH_VALUES = {"Destruction", "Hunt", "Erudition", "Harmony", "Nihility", "Preservation", "Abundance", "Remembrance", "Elation", "Finality"};
     static final Map<String, List<Integer>> PATHS;
     static final Map<Integer, String> NAMES;
     static final Map<Integer, String> ENGLISH_NAMES;
     static {
         Map<String, List<Integer>> paths = new LinkedHashMap<>();
         // 毁灭
-        paths.put("Destruction", Arrays.asList(1008,1014,1107,1109,1205,1212,1213,1214,1221,1310,1312,1404,1408,1509,8001,8002));
+        paths.put("Destruction", Arrays.asList(1008,1014,1107,1109,1205,1212,1213,1214,1221,1310,1312,1404,1408,1509,1514,8001,8002));
         // 巡猎
         paths.put("Hunt", Arrays.asList(1002,1015,1102,1112,1206,1209,1220,1223,1224,1305,1315,1504));
         // 智识
         paths.put("Erudition", Arrays.asList(1003,1013,1103,1201,1204,1302,1314,1317,1401,1405,1508,1510));
         // 同谐
-        paths.put("Harmony", Arrays.asList(1009,1101,1202,1207,1215,1303,1306,1309,1313,1403,1412,8005,8006));
+        paths.put("Harmony", Arrays.asList(1009,1101,1202,1207,1215,1303,1306,1309,1313,1403,1412,1515,1602,8005,8006));
         // 虚无
         paths.put("Nihility", Arrays.asList(1004,1005,1006,1106,1108,1111,1210,1218,1225,1307,1308,1321,1406,1410,1507));
         // 存护
@@ -32,6 +32,8 @@ final class CharacterData {
         paths.put("Remembrance", Arrays.asList(1402,1407,1409,1413,1415,1512,8007,8008));
         // 欢愉
         paths.put("Elation", Arrays.asList(1501,1502,1503,1505,1506,1511,1513,8009,8010));
+        // 终末
+        paths.put("Finality", Arrays.asList(1601,8011,8012));
         PATHS = Collections.unmodifiableMap(paths);
         Map<Integer, String> names = new LinkedHashMap<>();
         // 毁灭
@@ -49,6 +51,7 @@ final class CharacterData {
         names.put(1404, "万敌");
         names.put(1408, "白厄");
         names.put(1509, "吉尔伽美什");
+        names.put(1514, "艾莲");
         names.put(8001, "开拓者•毁灭•穹");
         names.put(8002, "开拓者•毁灭•星");
         // 巡猎
@@ -89,6 +92,8 @@ final class CharacterData {
         names.put(1313, "星期日");
         names.put(1403, "缇宝");
         names.put(1412, "刻律德菈");
+        names.put(1515, "耀嘉音");
+        names.put(1602, "失乡客");
         names.put(8005, "开拓者•同谐•穹");
         names.put(8006, "开拓者•同谐•星");
         // 虚无
@@ -142,6 +147,10 @@ final class CharacterData {
         names.put(1513, "砂金•戏浪");
         names.put(8009, "开拓者•欢愉•穹");
         names.put(8010, "开拓者•欢愉•星");
+        // 终末
+        names.put(1601, "流萤•末光");
+        names.put(8011, "开拓者•终末•穹");
+        names.put(8012, "开拓者•终末•星");
         NAMES = Collections.unmodifiableMap(names);
 
         // Names follow the English text map used by SRTools. Its {NICKNAME}
@@ -161,6 +170,7 @@ final class CharacterData {
         englishNames.put(1404, "Mydei");
         englishNames.put(1408, "Phainon");
         englishNames.put(1509, "Gilgamesh");
+        englishNames.put(1514, "Ellen Joe");
         englishNames.put(8001, "Trailblazer • Destruction • Caelus");
         englishNames.put(8002, "Trailblazer • Destruction • Stelle");
 
@@ -201,6 +211,8 @@ final class CharacterData {
         englishNames.put(1313, "Sunday");
         englishNames.put(1403, "Tribbie");
         englishNames.put(1412, "Cerydra");
+        englishNames.put(1515, "Astra Yao");
+        englishNames.put(1602, "Hearthlorn");
         englishNames.put(8005, "Trailblazer • Harmony • Caelus");
         englishNames.put(8006, "Trailblazer • Harmony • Stelle");
 
@@ -254,6 +266,9 @@ final class CharacterData {
         englishNames.put(1513, "Aventurine • Waveflair");
         englishNames.put(8009, "Trailblazer • Elation • Caelus");
         englishNames.put(8010, "Trailblazer • Elation • Stelle");
+        englishNames.put(1601, "Firefly • Afterflare");
+        englishNames.put(8011, "Trailblazer • Finality • Caelus");
+        englishNames.put(8012, "Trailblazer • Finality • Stelle");
         ENGLISH_NAMES = Collections.unmodifiableMap(englishNames);
     }
     static String nameOf(int id) { return NAMES.get(id); }
