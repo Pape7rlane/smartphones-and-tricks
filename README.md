@@ -1,4 +1,4 @@
-# ppSR 4.6.53PS Android
+# ppSR 4.8.5X Android
 
 无需 Termux 的 ppSR Android 独立版。APK 内嵌 Python 3.14、原始服务端字节码和运行依赖，
 可直接在手机上启动 `127.0.0.1:21000` 服务。

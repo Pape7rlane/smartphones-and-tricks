@@ -1,0 +1,338 @@
+[
+  {
+    "PreLevelIDList": [
+      101,
+      102,
+      103
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0001/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0001/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0001/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0001/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4001.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W4_Theoroi.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4001.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W4_Theoroi_AniControl.controller",
+    "ActivityModule": 2100101,
+    "RecommendID": 1,
+    "Title": {
+      "hash": -504960136,
+      "hash64": 3550232802813737810
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 104,
+    "HintGoodsID": 0,
+    "ID": 1
+  },
+  {
+    "PreLevelIDList": [
+      201,
+      202,
+      203
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0002/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0002/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0002/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0002/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4002.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W4_DawnsEye.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4002.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4002.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W4_DawnsEye_AniControl.controller",
+    "ActivityModule": 2100201,
+    "RecommendID": 2,
+    "Title": {
+      "hash": -101675609,
+      "hash64": 10349426151264090008
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 204,
+    "HintGoodsID": 0,
+    "ID": 2
+  },
+  {
+    "PreLevelIDList": [
+      301,
+      302,
+      303
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0003/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0003/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0003/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0003/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4003.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W3_Sunday.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4003.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4003.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W3_Sunday_AniControl.controller",
+    "ActivityModule": 2100301,
+    "RecommendID": 3,
+    "Title": {
+      "hash": -1667759550,
+      "hash64": 7638058374000144758
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 304,
+    "HintGoodsID": 0,
+    "ID": 3
+  },
+  {
+    "PreLevelIDList": [
+      401,
+      402,
+      403
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0004/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0004/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0004/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0004/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4004.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Vtuber.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4004.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4004.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Vtuber_AniControl.controller",
+    "ActivityModule": 2100401,
+    "RecommendID": 4,
+    "Title": {
+      "hash": -1264475023,
+      "hash64": 5317369650647745266
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 404,
+    "HintGoodsID": 0,
+    "ID": 4
+  },
+  {
+    "PreLevelIDList": [
+      501,
+      502,
+      503
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0005/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0005/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0005/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0005/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4005.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Pam.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4005.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4005.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Pam_AniControl.controller",
+    "ActivityModule": 2100501,
+    "RecommendID": 5,
+    "Title": {
+      "hash": 1464408332,
+      "hash64": 9493455258062325921
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 504,
+    "HintGoodsID": 0,
+    "ID": 5
+  },
+  {
+    "PreLevelIDList": [
+      601,
+      602,
+      603
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0006/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0006/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0006/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0006/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4006.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Ripper.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4006.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4006.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Ripper_AniControl.controller",
+    "ActivityModule": 2100601,
+    "RecommendID": 6,
+    "Title": {
+      "hash": 1867692859,
+      "hash64": 5565801180195930457
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 604,
+    "HintGoodsID": 0,
+    "ID": 6
+  },
+  {
+    "PreLevelIDList": [
+      701,
+      702,
+      703
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0007/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0007/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0007/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0007/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4007.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_SW_Boss_01.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4007.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4007.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_SW_01_AniControl.controller",
+    "ActivityModule": 2100701,
+    "RecommendID": 7,
+    "Title": {
+      "hash": 301608918,
+      "hash64": 7011664678968873757
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 704,
+    "HintGoodsID": 0,
+    "ID": 7
+  },
+  {
+    "PreLevelIDList": [
+      801,
+      802,
+      803
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0008/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0008/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0008/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0008/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4008.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Painter.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4008.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4008.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Painter_AniControl.controller",
+    "ActivityModule": 2100801,
+    "RecommendID": 8,
+    "Title": {
+      "hash": 704893445,
+      "hash64": 13457040013447238093
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 804,
+    "HintGoodsID": 0,
+    "ID": 8
+  },
+  {
+    "PreLevelIDList": [
+      901,
+      902,
+      903
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0009/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0009/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0009/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0009/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4009.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W4_IronTombCore.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4009.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4009.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W4_IronTombCore_AniControl.controller",
+    "ActivityModule": 2100901,
+    "RecommendID": 9,
+    "Title": {
+      "hash": -861190496,
+      "hash64": 556488733392366321
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 904,
+    "HintGoodsID": 0,
+    "ID": 9
+  },
+  {
+    "PreLevelIDList": [
+      1001,
+      1002,
+      1003
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0010/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0010/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0010/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0010/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4010.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Fallen.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4010.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4010.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Fallen_AniControl.controller",
+    "ActivityModule": 2101001,
+    "RecommendID": 10,
+    "Title": {
+      "hash": 1570201704,
+      "hash64": 4908466715646711625
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 1004,
+    "HintGoodsID": 0,
+    "ID": 10
+  },
+  {
+    "PreLevelIDList": [
+      1101,
+      1102,
+      1103
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0011/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0011/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0011/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0011/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4011.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_AsatPramad.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4011.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4011.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_AsatPramad_AniControl.controller",
+    "ActivityModule": 2101101,
+    "RecommendID": 11,
+    "Title": {
+      "hash": 1570201705,
+      "hash64": 8621814597265561652
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 1104,
+    "HintGoodsID": 0,
+    "ID": 11
+  },
+  {
+    "PreLevelIDList": [
+      1201,
+      1202,
+      1203
+    ],
+    "RankIconPathList": [
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0012/Bronze.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0012/Silver.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0012/Gold.png",
+      "SpriteOutput/ChallengePeak/MedallionIcon/ChallengePeakMedalIcon0012/Ultra.png"
+    ],
+    "ThemeIconPicPath": "SpriteOutput/ChallengePeak/ChallengePeakIcon_4012.png",
+    "BossUI3DPrefabPath": "UI/UI3D/ChallengePeak/_dependencies/Prefab/ChallengePeakBoss_W5_Gluttony.prefab",
+    "ThemePosterTabPicPath": "SpriteOutput/Quest/TabIcon/BtnChallengePeak_4012.png",
+    "HandBookPanelBannerPath": "SpriteOutput/DailyMission/Banner/ChallengePeakPanelBanner_4012.png",
+    "BossUI3DAnimatorPath": "UI/UI3D/ChallengePeak/_dependencies/Animator/ChallengePeakBoss_W5_Gluttony_AniControl.controller",
+    "ActivityModule": 2101201,
+    "RecommendID": 12,
+    "Title": {
+      "hash": 1570201706,
+      "hash64": 3447893347585083702
+    },
+    "RewardGroupID": 1,
+    "BossLevelID": 1204,
+    "HintGoodsID": 0,
+    "ID": 12
+  }
+]

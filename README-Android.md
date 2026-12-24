@@ -42,7 +42,7 @@ Flask、Requests、Protobuf 和 dataclasses-json，并通过 Android 前台服�
 ## 界面与功能
 
 启动页参考 `Pape7rlane/paper-airplane`：全屏图片背景、暗色遮罩、白色标题、服务器状态和
-半透明功能按钮。页面标题为 `ppSR`，版本为 `4.6.53PS`。
+半透明功能按钮。页面标题为 `ppSR`，版本为 `4.8.5X`。
 
 - 直接启动/停止 `127.0.0.1:21000` 本地服务。
 - 切换开拓者和三月七命途。

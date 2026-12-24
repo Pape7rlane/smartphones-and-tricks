@@ -1,22 +1,14 @@
 {
     "send_hotfix": true,
     "scene": {
-        "plane_id": 20313,
-        "x": 40748,
+        "entry_id": 2031301,
+        "x": 33391,
         "y": 192819,
-        "z": 439218,
-        "calyx_x": 40748,
-        "calyx_y": 192810,
-        "calyx_z": 441000,
-        "map_layer": 2,
-        "calyx_group_id": 186,
-        "calyx_inst_id": 300001,
-        "calyx_entity_id": 1337,
-        "calyx_prop_id": 808
+        "z": 434130
     },
     "avatar": {
         "tb_gender": "Female",
-        "tb_path": "Elation",
+        "tb_path": "Finality",
         "march_path": "Preservation",
         "skin": {
             "1001": 1100101,
@@ -29,42 +21,28 @@
             "1505": 1150501
         },
         "lineup": [
-            1511,
-            1502,
-            1506,
-            1503
+            1601,
+            8001,
+            1321,
+            1222
         ],
         "global_passive": [
             {
                 "name": "Castorice Global Passive",
+                "avatar_id": 1407,
                 "id": 140703,
                 "active": true
             },
             {
                 "name": "SW999 Global Passive",
+                "avatar_id": 1506,
                 "id": 150602,
                 "active": true
             },
             {
                 "name": "Aha Global Passive",
+                "avatar_id": 1511,
                 "id": 151104,
-                "active": true
-            }
-        ],
-        "ex_rank": [
-            {
-                "name": "JingYuan",
-                "avatar_id": 1204,
-                "active": true
-            },
-            {
-                "name": "DanHeng IL",
-                "avatar_id": 1213,
-                "active": true
-            },
-            {
-                "name": "Acheron",
-                "avatar_id": 1308,
                 "active": true
             }
         ],

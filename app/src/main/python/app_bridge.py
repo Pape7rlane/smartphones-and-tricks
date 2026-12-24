@@ -122,7 +122,7 @@ def _configure_logging(server_dir):
     _arm_faulthandler(_log_file)
     _start_heartbeat()
     print(f"[{datetime.now().astimezone().isoformat(timespec='seconds')}] "
-          "ppSR 4.6.53 live log started")
+          "ppSR 4.8.5X live log started")
 
 
 def _start_heartbeat(interval=5):
