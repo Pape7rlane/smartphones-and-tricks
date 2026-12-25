@@ -79,7 +79,7 @@ public class MiscFileProvider extends ContentProvider {
     }
 
     private static File miscRoot(Context context) throws IOException {
-        return new File(ServerFiles.install(context), "misc").getCanonicalFile();
+        return new File(ServerFiles.requireInstalled(context), "misc").getCanonicalFile();
     }
 
     @Override public Uri insert(Uri uri, ContentValues values) {

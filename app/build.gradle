@@ -5,12 +5,6 @@ plugins {
 
 layout.buildDirectory = file('../.gradle-build/app')
 
-def serverAssets = layout.buildDirectory.dir('generated/serverAssets')
-def syncServerAssets = tasks.register('syncServerAssets', Sync) {
-    from(rootProject.file('build'))
-    into(serverAssets.map { it.dir('server') })
-}
-
 def releaseInfoAssets = layout.buildDirectory.dir('generated/releaseInfoAssets')
 def syncReleaseInfo = tasks.register('syncReleaseInfo', Sync) {
     from(rootProject.file('update.json'))
@@ -24,11 +18,11 @@ android {
         applicationId 'com.ppsr.control'
         minSdk 26
         targetSdk 35
-        versionCode 26
+        versionCode 27
         versionName 'beta'
         ndk { abiFilters 'arm64-v8a' }
     }
-    sourceSets { main { assets.srcDir(serverAssets); assets.srcDir(releaseInfoAssets) } }
+    sourceSets { main { assets.srcDir(releaseInfoAssets) } }
     buildTypes {
         release {
             minifyEnabled false
@@ -91,7 +85,7 @@ chaquopy {
     }
 }
 
-tasks.named('preBuild').configure { dependsOn(syncServerAssets, syncReleaseInfo) }
+tasks.named('preBuild').configure { dependsOn(syncReleaseInfo) }
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'

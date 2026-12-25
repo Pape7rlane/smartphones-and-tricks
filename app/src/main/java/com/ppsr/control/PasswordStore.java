@@ -29,6 +29,6 @@ final class PasswordStore {
     }
 
     private static File file(Context context) throws Exception {
-        return new File(ServerFiles.install(context), "misc/persistent.json");
+        return new File(ServerFiles.requireInstalled(context), "misc/persistent.json");
     }
 }

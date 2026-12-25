@@ -7,7 +7,7 @@ import java.util.Locale;
 final class UiLanguage {
     private UiLanguage() {}
 
-    // Chinese-only build: the interface, map names and character names are
+    // Chinese-only build: the interface and character names are
     // always Simplified Chinese, regardless of the system language. There is
     // no English toggle.
     static boolean isEnglish(Context context) {

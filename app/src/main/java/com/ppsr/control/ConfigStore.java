@@ -52,36 +52,6 @@ final class ConfigStore {
         return result;
     }
 
-    static synchronized void applyScene(Context context, JSONObject source) throws Exception {
-        JSONObject root = read(context);
-        JSONObject scene = root.optJSONObject("scene");
-        if (scene == null) {
-            scene = new JSONObject();
-            root.put("scene", scene);
-        }
-
-        int x = source.getInt("x");
-        int y = source.getInt("y");
-        int z = source.getInt("z");
-        scene.put("plane_id", source.getInt("plane_id"));
-        scene.put("x", x);
-        scene.put("y", y);
-        scene.put("z", z);
-        scene.put("calyx_x", source.optInt("calyx_x", x));
-        scene.put("calyx_y", source.optInt("calyx_y", y));
-        scene.put("calyx_z", source.optInt("calyx_z", z + 1800));
-        scene.put("map_layer", source.optInt("map_layer", 1));
-        scene.put("calyx_group_id", source.optInt("calyx_group_id", 186));
-        scene.put("calyx_inst_id", source.optInt("calyx_inst_id", 300001));
-        scene.put("calyx_entity_id", source.optInt("calyx_entity_id", 1337));
-        scene.put("calyx_prop_id", source.optInt("calyx_prop_id", 808));
-
-        File file = persistentFile(context);
-        Files.copy(file.toPath(), new File(file.getPath() + ".bak").toPath(),
-                StandardCopyOption.REPLACE_EXISTING);
-        write(context, root);
-    }
-
     // ---- 奇缘星魂（额外星魂） ----------------------------------------------
 
     /** 奇缘星魂条目：对应 persistent.json 里的 avatar.ex_rank[]。 */
@@ -197,7 +167,7 @@ final class ConfigStore {
     }
 
     private static File persistentFile(Context context) throws IOException {
-        return new File(ServerFiles.install(context), "misc/persistent.json");
+        return new File(ServerFiles.requireInstalled(context), "misc/persistent.json");
     }
 
     private static boolean contains(JSONArray values, int target) throws JSONException {

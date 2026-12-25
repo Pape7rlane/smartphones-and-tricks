@@ -61,7 +61,6 @@ public class MainActivity extends Activity {
     private boolean storageInitialized;
     private boolean storageInitializationInProgress;
     private boolean notificationPermissionRequested;
-    private boolean payloadUpdateRunning;
     private boolean updateCheckRunning;
     private AlertDialog updateLockDialog;
     private Runnable updateLockTicker;
@@ -155,8 +154,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.selectButton).setOnClickListener(v -> choosePath(false));
         findViewById(R.id.addPathButton).setOnClickListener(v -> choosePath(true));
         findViewById(R.id.manualButton).setOnClickListener(v -> inputCharacterIds());
-        findViewById(R.id.mapTeleportButton).setOnClickListener(v -> showMapTeleport());
-        findViewById(R.id.mapTeleportHelpButton).setOnClickListener(v -> showMapTeleportHelp());
         findViewById(R.id.removeButton).setOnClickListener(v -> inputRemoveIndex());
         findViewById(R.id.clearButton).setOnClickListener(v -> confirmClear());
         findViewById(R.id.iconButton).setOnClickListener(v -> chooseIcon());
@@ -570,41 +567,12 @@ public class MainActivity extends Activity {
     }
 
     private void checkServerPayloadUpdate() {
-        if (payloadUpdateRunning || !ensureStorageAccess()) return;
-        payloadUpdateRunning = true;
-        toast(ui(R.string.update_payload_checking));
-        startupExecutor.execute(() -> {
-            final int count;
-            final String version;
-            try {
-                String url = ReleaseInfo.fetchAndCache(this).payloadUrl;
-                count = PayloadUpdater.update(this, url);
-                version = ServerFiles.installedVersion(this);
-            } catch (Exception failure) {
-                runOnUiThread(() -> {
-                    payloadUpdateRunning = false;
-                    if (isFinishing() || isDestroyed()) return;
-                    String detail = failure.getMessage();
-                    toast(ui(R.string.update_payload_failed,
-                            detail == null ? failure.getClass().getSimpleName() : detail));
-                });
-                return;
-            }
-            runOnUiThread(() -> {
-                payloadUpdateRunning = false;
-                if (isFinishing() || isDestroyed()) return;
-                ((TextView) findViewById(R.id.versionLabel)).setText(version);
-                new AlertDialog.Builder(this)
-                        .setTitle(ui(R.string.update_payload_done_title))
-                        .setMessage(ui(R.string.update_payload_done, count))
-                        .setPositiveButton(ui(R.string.update_payload_restart), (dialog, which) -> {
-                            stopServer();
-                            startupHandler.postDelayed(this::startServer, 1500);
-                        })
-                        .setNegativeButton(ui(R.string.close), null)
-                        .show();
-            });
-        });
+        if (!ensureStorageAccess()) return;
+        if (serverUiState != ServerUiState.STOPPED) {
+            toast("请先停止服务器再更新");
+            return;
+        }
+        prepareServer(true);
     }
 
     private void startServer() {
@@ -621,7 +589,7 @@ public class MainActivity extends Activity {
 
     protected boolean ensureStorageAccess() {
         if (StorageAccess.isGranted(this)) {
-            if (storageInitialized) return true;
+            if (storageInitialized && !storageInitializationInProgress) return true;
             initializeStorage();
             toast(ui(R.string.storage_initializing));
             return false;
@@ -632,34 +600,63 @@ public class MainActivity extends Activity {
     }
 
     private void initializeStorage() {
-        if (storageInitialized || storageInitializationInProgress
-                || !StorageAccess.isGranted(this)) return;
+        if (!storageInitialized) prepareServer(false);
+    }
+
+    private void prepareServer(boolean manual) {
+        if (storageInitializationInProgress || !StorageAccess.isGranted(this)) return;
         storageInitializationInProgress = true;
         Context appContext = getApplicationContext();
+        TextView label = findViewById(R.id.versionLabel);
+        label.setText("正在检查服务端…");
         startupExecutor.execute(() -> {
             try {
-                ServerFiles.install(appContext);
-                String version = ServerFiles.installedVersion(this);
+                int count = PayloadUpdater.prepare(appContext, manual, status -> runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) label.setText(status);
+                }));
+                String version = ServerFiles.installedVersion(appContext);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
-                    ((TextView) findViewById(R.id.versionLabel)).setText(version);
                     storageInitializationInProgress = false;
                     storageInitialized = true;
+                    label.setText(version);
                     refreshLineup();
                     refreshExRank();
+                    if (manual) toast(ui(R.string.update_payload_done, count));
+                    else if (count > 0) toast("服务端安装完成，可以启动了");
                 });
             } catch (Exception error) {
+                boolean ready = false;
+                try { ready = PayloadUpdater.ready(ServerFiles.directory(appContext)); }
+                catch (Exception ignored) { }
+                boolean usable = ready;
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     storageInitializationInProgress = false;
-                    storageInitialized = false;
-                    if (!isFinishing() && !isDestroyed()) showError(error);
+                    storageInitialized = usable;
+                    label.setText(usable ? "更新失败，已保留原版本" : "服务端未安装");
+                    String detail = error.getMessage();
+                    new AlertDialog.Builder(this)
+                            .setTitle(manual ? "更新服务端失败" : "安装服务端失败")
+                            .setMessage(detail == null ? error.getClass().getSimpleName() : detail)
+                            .setPositiveButton("重试", (dialog, which) -> {
+                                if (manual && usable) checkServerPayloadUpdate();
+                                else initializeStorage();
+                            })
+                            .setNegativeButton(ui(R.string.close), null).show();
                 });
             }
         });
     }
 
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code == StorageAccess.REQUEST_CODE) initializeStorage();
+    }
+
     private void refreshConfiguration() {
         if (!StorageAccess.isGranted(this)) return;
+        if (storageInitializationInProgress) return;
         if (!storageInitialized) {
             initializeStorage();
             return;
@@ -720,8 +717,6 @@ public class MainActivity extends Activity {
         setText(R.id.selectButton, R.string.select_character_by_path);
         setText(R.id.addPathButton, R.string.add_entire_path);
         setText(R.id.manualButton, R.string.enter_character_ids);
-        setText(R.id.mapTeleportButton, R.string.map_teleport);
-        setText(R.id.mapTeleportHelpButton, R.string.map_teleport_help);
         setText(R.id.removeButton, R.string.remove_character);
         setText(R.id.clearButton, R.string.clear_lineup);
         setText(R.id.iconButton, R.string.change_apk_icon);
@@ -825,98 +820,6 @@ public class MainActivity extends Activity {
                 }).setNegativeButton(ui(R.string.cancel), null).show();
     }
 
-    private void showMapTeleport() {
-        if (!ensureStorageAccess()) return;
-        if (serverUiState != ServerUiState.STOPPED) {
-            new AlertDialog.Builder(this).setTitle(ui(R.string.map_teleport))
-                    .setMessage(ui(R.string.teleport_stop_server))
-                    .setPositiveButton(ui(R.string.close), null).show();
-            return;
-        }
-        try {
-            List<SceneCatalog.Planet> planets = SceneCatalog.load(this);
-            String[] filters = new String[]{ui(R.string.map_filter_all),
-                    ui(R.string.map_filter_combat), ui(R.string.map_filter_exploration)};
-            new AlertDialog.Builder(this).setTitle(ui(R.string.map_filter_title))
-                    .setItems(filters, (dialog, which) -> showTeleportPlanets(planets, which))
-                    .setNegativeButton(ui(R.string.cancel), null).show();
-        } catch (Exception error) {
-            showError(error);
-        }
-    }
-
-    private void showMapTeleportHelp() {
-        new AlertDialog.Builder(this).setTitle(ui(R.string.map_teleport_help_title))
-                .setMessage(ui(R.string.map_teleport_help_message))
-                .setPositiveButton(ui(R.string.close), null).show();
-    }
-
-    private void showTeleportPlanets(List<SceneCatalog.Planet> catalog, int filter) {
-        List<SceneCatalog.Planet> planets = new ArrayList<>();
-        List<Integer> counts = new ArrayList<>();
-        for (SceneCatalog.Planet planet : catalog) {
-            int count = filteredScenes(planet, filter).size();
-            if (count > 0) {
-                planets.add(planet);
-                counts.add(count);
-            }
-        }
-        boolean english = UiLanguage.isEnglish(this);
-        String[] labels = new String[planets.size()];
-        for (int i = 0; i < planets.size(); i++) {
-            labels[i] = ui(R.string.map_world_count,
-                    planets.get(i).localizedName(english), counts.get(i));
-        }
-        new AlertDialog.Builder(this).setTitle(ui(R.string.map_choose_world))
-                .setItems(labels, (dialog, which) ->
-                        showTeleportScenes(catalog, planets.get(which), filter))
-                .setNegativeButton(ui(R.string.back), (dialog, which) -> showMapTeleport()).show();
-    }
-
-    private void showTeleportScenes(List<SceneCatalog.Planet> catalog,
-                                    SceneCatalog.Planet planet, int filter) {
-        List<SceneCatalog.Scene> scenes = filteredScenes(planet, filter);
-        boolean english = UiLanguage.isEnglish(this);
-        String[] labels = new String[scenes.size()];
-        for (int i = 0; i < scenes.size(); i++) {
-            SceneCatalog.Scene scene = scenes.get(i);
-            labels[i] = ui(scene.combat ? R.string.map_scene_combat : R.string.map_scene_exploration,
-                    scene.localizedName(english), scene.planeId);
-        }
-        new AlertDialog.Builder(this).setTitle(planet.localizedName(english))
-                .setItems(labels, (dialog, which) -> confirmTeleport(planet, scenes.get(which)))
-                .setNegativeButton(ui(R.string.back),
-                        (dialog, which) -> showTeleportPlanets(catalog, filter)).show();
-    }
-
-    private List<SceneCatalog.Scene> filteredScenes(SceneCatalog.Planet planet, int filter) {
-        List<SceneCatalog.Scene> result = new ArrayList<>();
-        for (SceneCatalog.Scene scene : planet.scenes) {
-            if (filter == 0 || (filter == 1 && scene.combat) || (filter == 2 && !scene.combat)) {
-                result.add(scene);
-            }
-        }
-        return result;
-    }
-
-    private void confirmTeleport(SceneCatalog.Planet planet, SceneCatalog.Scene scene) {
-        boolean english = UiLanguage.isEnglish(this);
-        String description = scene.localizedDescription(english);
-        String details = ui(R.string.teleport_confirm_message, planet.localizedName(english),
-                scene.localizedName(english), scene.planeId, scene.mapLayer,
-                scene.x, scene.y, scene.z, description);
-        new AlertDialog.Builder(this).setTitle(ui(R.string.teleport_confirm_title))
-                .setMessage(details)
-                .setPositiveButton(ui(R.string.teleport), (dialog, which) -> {
-                    try {
-                        ConfigStore.applyScene(this, scene.data);
-                        toast(ui(R.string.teleport_saved, scene.localizedName(english)));
-                    } catch (Exception error) {
-                        showError(error);
-                    }
-                }).setNegativeButton(ui(R.string.cancel), null).show();
-    }
-
     private void confirmClear() {
         if (!ensureStorageAccess()) return;
         new AlertDialog.Builder(this).setTitle(ui(R.string.clear_lineup_title))
@@ -1009,7 +912,7 @@ public class MainActivity extends Activity {
     private void openMisc() {
         if (!ensureStorageAccess()) return;
         try {
-            File misc = new File(ServerFiles.install(this), "misc");
+            File misc = new File(ServerFiles.requireInstalled(this), "misc");
             List<File> files = new ArrayList<>();
             collectJsonFiles(misc, files);
             Collections.sort(files, (left, right) ->

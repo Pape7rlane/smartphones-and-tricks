@@ -89,7 +89,7 @@ public class PythonServerService extends Service {
         handler.postDelayed(startTimeout, START_TIMEOUT_MS);
         executor.execute(() -> {
             try {
-                File directory = ServerFiles.install(this);
+                File directory = ServerFiles.requireInstalled(this);
                 if (!Python.isStarted()) Python.start(new AndroidPlatform(this));
                 Python.getInstance().getModule("app_bridge").callAttr("start",
                         directory.getAbsolutePath(), ui(R.string.server_password_invalid));

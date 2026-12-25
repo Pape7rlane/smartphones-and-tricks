@@ -7,9 +7,10 @@ import java.util.regex.Pattern;
 
 /** Server release families (e.g. 4.8.5X) are independent of the APK versionCode. */
 final class PayloadVersion {
-    static final String BUNDLED = "4.8.5X";
-    // Previous installers wrote "4.8.5X-2" even after downloading an older server.
-    private static final String BUNDLED_MARKER = BUNDLED + "-3";
+    static final String CURRENT = "4.8.5X";
+    static final String SOURCE = "https://file.garden/aewBviVxx2XDWgM-/4.8.5X/build.zip";
+    // Re-download once when upgrading from a bundled installation.
+    private static final String CURRENT_MARKER = CURRENT + "-4";
     private static final Pattern FAMILY = Pattern.compile("([0-9]{1,4})\\.([0-9]{1,4})\\.([0-9])X");
     private static final Pattern PATH = Pattern.compile("/([^/]+)/build\\.zip$");
 
@@ -37,23 +38,18 @@ final class PayloadVersion {
     static void requireCurrentOrNewer(String version, String installed) throws IOException {
         int candidate = number(version);
         if (candidate < 0) throw new IOException("无法识别服务端版本");
-        if (candidate < Math.max(number(BUNDLED), number(installed))) {
+        if (candidate < Math.max(number(CURRENT), number(installed))) {
             throw new IOException("已阻止降级到 " + version);
         }
     }
 
     static String marker(String version) {
-        return BUNDLED.equals(version) ? BUNDLED_MARKER : version;
+        return CURRENT.equals(version) ? CURRENT_MARKER : version;
     }
 
     static String fromMarker(String marker) {
-        if (BUNDLED_MARKER.equals(marker)) return BUNDLED;
+        if (CURRENT_MARKER.equals(marker)) return CURRENT;
         // Keep a newer downloaded server across restarts. Reinstall untrusted legacy markers.
-        return number(marker) > number(BUNDLED) ? marker : "";
-    }
-
-    static boolean matchesClient(String version, String key) {
-        String prefix = version.substring(0, version.length() - 1);
-        return key.matches("OSBETA(?:Android|Win)" + Pattern.quote(prefix) + "[0-9]");
+        return number(marker) > number(CURRENT) ? marker : "";
     }
 }

@@ -1,20 +1,49 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 # ============================================================
-#                 ppSR Control Center v4.5.54
+#                 ppSR Control Center v4.8.5X
 # Android / Termux
 # 白色透明框 · 无 Emoji 版
 # ============================================================
 
 BASE="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$BASE/build"
+SERVER_URL="https://file.garden/aewBviVxx2XDWgM-/4.8.5X/build.zip"
+
+# The legacy Termux launcher also starts with an empty checkout.
+prepare_server() (
+    if [ -s "$BUILD/ppsr.pyc" ] && [ -s "$BUILD/game/gameserver.pyc" ]; then
+        exit 0
+    fi
+    set -e
+    local staging
+    staging="$(mktemp -d "$BASE/.ppsr-download.XXXXXXXX")"
+    trap 'rm -rf -- "$staging"' EXIT
+    echo "正在下载 ppSR 服务端..."
+    if command -v curl >/dev/null 2>&1; then
+        curl -fL --retry 2 -o "$staging/server.zip" "$SERVER_URL"
+    else
+        wget -O "$staging/server.zip" "$SERVER_URL"
+    fi
+    unzip -q "$staging/server.zip" 'build/*' -x 'build/ppsr/*' '*.bak' -d "$staging"
+    test -s "$staging/build/ppsr.pyc"
+    test -s "$staging/build/game/gameserver.pyc"
+    mkdir -p "$BUILD"
+    for name in persistent.json freesr-data.json; do
+        if [ -f "$BUILD/misc/$name" ]; then
+            rm -f -- "$staging/build/misc/$name"
+        fi
+    done
+    cp -R "$staging/build/." "$BUILD/"
+)
+
 
 MISC1="$BASE/storage/shared/ppSR/misc"
 MISC2="$BUILD/misc"
 
 IP="127.0.0.1"
 PORT="21000"
-VERSION="4.5.54"
+VERSION="4.8.5X"
 
 WHITE="\033[1;37m"
 RESET="\033[0m"
@@ -234,7 +263,11 @@ sync_misc() {
     mkdir -p "$MISC1"
     mkdir -p "$MISC2"
 
-    cp -rf "$MISC1"/. "$MISC2"/ 2>/dev/null
+    for name in persistent.json freesr-data.json; do
+        if [ -f "$MISC1/$name" ]; then
+            cp "$MISC1/$name" "$MISC2/$name"
+        fi
+    done
 }
 
 # ============================================================
@@ -1244,6 +1277,8 @@ custom_lineup() {
 # ============================================================
 # 主循环
 # ============================================================
+
+prepare_server || { echo "服务端下载或解压失败，请重新运行。"; exit 1; }
 
 while true; do
 

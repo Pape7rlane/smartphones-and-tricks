@@ -6,7 +6,8 @@ on:
     branches: ["main"]
     paths:
       - "app/**"
-      - "build/**"
+      - "tests/**"
+      - "update.json"
       - "wheels/**"
       - "*.gradle"
       - "gradle.properties"
@@ -89,25 +90,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Precompile large protobuf module
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m py_compile build/misc/classes_pb2.py
-          cp build/misc/__pycache__/classes_pb2.cpython-314.pyc build/misc/classes_pb2.pyc
-          rm build/misc/classes_pb2.py
-          test -s build/misc/classes_pb2.pyc
+      - name: Test legacy scene migration
+        run: python -B -m unittest discover -s tests -v
       - name: Build standalone APKs
         run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
-      - name: Verify optimized protobuf payload
+      - name: Verify APK contains no server files
         shell: bash
         run: |
           set -euo pipefail
           for apk in .gradle-build/app/outputs/apk/debug/*.apk .gradle-build/app/outputs/apk/release/*.apk; do
             listing=$(unzip -Z1 "$apk")
-            grep -Fxq 'assets/server/misc/classes_pb2.pyc' <<< "$listing"
-            if grep -Fxq 'assets/server/misc/classes_pb2.py' <<< "$listing"; then
-              echo "Uncompiled classes_pb2.py found in $apk"
+            if grep -Eq '^(assets/)?(server/|build/)|(^|/)(build\.zip$|ppsr\.pyc$|scenes\.json$|hotfix\.json$|classes_pb2\.pyc$)' <<< "$listing"; then
+              echo "Unexpected server or map assets in $apk"
               exit 1
             fi
           done

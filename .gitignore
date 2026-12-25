@@ -5,3 +5,8 @@ local.properties
 *.iml
 .idea/
 __pycache__/
+
+/build/
+/payloads/
+/build.zip
+/.ppsr-download.*/

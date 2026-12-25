@@ -1,7 +1,9 @@
 # ppSR 4.8.5X Android
 
-无需 Termux 的 ppSR Android 独立版。APK 内嵌 Python 3.14、原始服务端字节码和运行依赖，
-可直接在手机上启动 `127.0.0.1:21000` 服务。
+APK 包含控制面板、Python 3.14 和运行依赖，无需 Termux。APK 和当前源码均不包含服务端资源。
+首次启动授权后自动从 [File Garden](https://file.garden/aewBviVxx2XDWgM-/4.8.5X/build.zip)
+下载服务端并解压到 `Download/ppSR`，安装完成后可启动 `127.0.0.1:21000` 服务。
+再次打开时复用本地文件。需要重新下载时请停止服务，点击“检查更新”。
 
 界面参考 [Pape7rlane/paper-airplane](https://github.com/Pape7rlane/paper-airplane)：使用 PNG
 APK 图标、全屏背景、服务器状态和半透明功能按钮。
@@ -13,10 +15,9 @@ APK 图标、全屏背景、服务器状态和半透明功能按钮。
 - 切换开拓者与三月七命途。
 - 按命途选择角色或加入整个命途。
 - 手动输入多个角色 ID、按序号删除、清空配队。
-- 内置 Escape Penacony 的 85 张地图数据，可按世界及战斗/探索类型切换出生地图；支持中英文地图名称。
-- 首次启动时按 Android 系统语言自动选择 CN/EN，之后可在 App 内手动切换并保存选择。
+- 地图传送直接在游戏内完成。启动时自动修复缺少场景入口的旧配置。
 - 在三套 `res` PNG 桌面图标之间动态切换。
-- 更新 APK 时保留 `persistent.json` 和 `freesr-data.json`；版本对应的 `hotfix.json` 会更新。
+- 更新 APK 时保留 `persistent.json` 和 `freesr-data.json`，热更新由服务端自行获取。
 - 在 App 内直接打开、编辑并保存 misc 目录中的 JSON 文件。
 - 在 App 内查看可关闭、可清空的实时服务器日志。
 
@@ -80,7 +81,3 @@ APK 每次进入时读取最新配置；网络不可用时使用上次缓存或 
 工作流同时生成 debug 和使用 debug key 签名的 release APK。正式发布时应配置自己的 keystore。
 
 更详细的 Android 说明见 [README-Android.md](README-Android.md)。
-
-地图与坐标数据来源：[CAtlas0784/Escape-penacony](https://github.com/CAtlas0784/Escape-penacony)
-`main@3c8d5ab`。其中 2 张地图（`planarcadia` 的 Starforster、Moment of Joy）仅在 4.7 Beta
-测试端可用，在 4.6.x 正式端会卡在加载界面。

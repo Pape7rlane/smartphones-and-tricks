@@ -2,47 +2,51 @@ package com.ppsr.control;
 
 import android.content.Context;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.Iterator;
+import java.util.Enumeration;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import java.util.zip.ZipFile;
 
-/** Downloads the published server payload zip and swaps it in. */
+/** The only downloader for both initial setup and manual server updates. */
 final class PayloadUpdater {
     private static final String ZIP_ROOT = "build/";
     private static final long MAX_ARCHIVE_BYTES = 64L * 1024 * 1024;
+    private static final long MAX_EXTRACTED_BYTES = 256L * 1024 * 1024;
+
+    interface Progress {
+        void show(String status);
+    }
 
     private PayloadUpdater() {}
 
-    /** Downloads and installs the payload; returns how many files were written. */
-    static int update(Context context, String url) throws IOException {
-        String version = PayloadVersion.fromUrl(url, ServerFiles.installedVersion(context));
+    // Serialize across activity recreation. Configuration readers never start a download.
+    static synchronized int prepare(Context context, boolean force, Progress progress)
+            throws IOException {
+        File root = ServerFiles.directory(context);
+        if (!force && ready(root)) return 0;
+        String version = PayloadVersion.fromUrl(PayloadVersion.SOURCE, ServerFiles.installedVersion(root));
         File cache = context.getCacheDir();
         File archive = new File(cache, "ppsr-payload.zip");
         File staging = new File(cache, "ppsr-payload");
         try {
-            download(archive, url);
+            progress.show("正在下载服务端…");
+            download(archive, progress);
+            progress.show("正在解压服务端…");
             deleteTree(staging);
+            if (!staging.mkdir()) throw new IOException("无法创建解压目录");
             int files = extract(archive, staging);
-            if (!new File(staging, "ppsr.pyc").isFile()
-                    || !new File(staging, "game/gameserver.pyc").isFile()) {
-                throw new IOException("压缩包里没有服务器文件");
+            if (!StorageAccess.isGranted(context)) {
+                throw new IOException(UiLanguage.text(context, R.string.storage_access_required));
             }
-            verifyHotfix(staging, version);
-            ServerFiles.installFromDirectory(context, staging, version);
+            progress.show("正在安装服务端…");
+            ServerFiles.installFromDirectory(root, staging, version);
             return files;
         } finally {
             archive.delete();
@@ -50,77 +54,79 @@ final class PayloadUpdater {
         }
     }
 
-    // Some upstream packages only ship Windows entries. app_bridge mirrors them to Android.
-    static void verifyHotfix(File staging, String version) throws IOException {
-        File hotfix = new File(staging, "misc/hotfix.json");
-        try {
-            JSONObject entries = new JSONObject(new String(
-                    Files.readAllBytes(hotfix.toPath()), StandardCharsets.UTF_8));
-            Iterator<String> keys = entries.keys();
-            while (keys.hasNext()) {
-                String key = keys.next();
-                if (PayloadVersion.matchesClient(version, key) && entries.optJSONObject(key) != null) {
-                    return;
-                }
-            }
-        } catch (JSONException error) {
-            throw new IOException("服务端 hotfix.json 格式错误", error);
-        }
-        throw new IOException("服务端文件与版本 " + version + " 不匹配");
+    static boolean ready(File root) throws IOException {
+        return !ServerFiles.installedVersion(root).isEmpty() && ServerFiles.complete(root);
     }
 
-    private static void download(File target, String url) throws IOException {
-        HttpURLConnection connection = null;
+    private static void download(File target, Progress progress) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(PayloadVersion.SOURCE).openConnection();
         try {
-            connection = (HttpURLConnection) new URL(url).openConnection();
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
-            connection.setInstanceFollowRedirects(true);
+            connection.setUseCaches(false);
             connection.setRequestProperty("User-Agent", "ppSR-android");
+            connection.setRequestProperty("Accept-Encoding", "identity");
             int status = connection.getResponseCode();
-            if (status < 200 || status >= 300) throw new IOException("HTTP " + status);
+            if (status != 200) throw new IOException("HTTP " + status);
+            long length = connection.getContentLengthLong();
+            if (length > MAX_ARCHIVE_BYTES) throw new IOException("安装包过大");
             long total = 0;
+            long previous = -1;
             try (InputStream input = connection.getInputStream();
                  OutputStream output = new FileOutputStream(target)) {
-                byte[] buffer = new byte[16384];
+                byte[] buffer = new byte[32768];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
                     total += count;
                     if (total > MAX_ARCHIVE_BYTES) throw new IOException("安装包过大");
                     output.write(buffer, 0, count);
+                    long value = length > 0 ? total * 100 / length : total / 1048576;
+                    if (value != previous) {
+                        progress.show("正在下载服务端 " + value + (length > 0 ? "%" : " MB"));
+                        previous = value;
+                    }
                 }
             }
+            if (length >= 0 && total != length) throw new IOException("下载不完整");
         } finally {
-            if (connection != null) connection.disconnect();
+            connection.disconnect();
         }
     }
 
-    private static int extract(File archive, File staging) throws IOException {
+    static int extract(File archive, File staging) throws IOException {
         int files = 0;
-        byte[] buffer = new byte[16384];
-        try (ZipInputStream zip = new ZipInputStream(
-                new BufferedInputStream(new FileInputStream(archive)))) {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
+        long total = 0;
+        byte[] buffer = new byte[32768];
+        // Require a central directory so truncated downloads cannot be installed.
+        try (ZipFile zip = new ZipFile(archive)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
                 String name = entry.getName().replace('\\', '/');
-                if (!name.startsWith(ZIP_ROOT)) continue;
+                if (!name.startsWith(ZIP_ROOT) || entry.isDirectory()) continue;
                 String relative = name.substring(ZIP_ROOT.length());
-                if (relative.isEmpty() || relative.contains("..")) continue;
+                if (relative.isEmpty() || relative.startsWith("/") || relative.contains("..")) {
+                    throw new IOException("压缩包路径无效");
+                }
+                // Windows packaging output is not part of the Android runtime.
+                if (relative.startsWith("ppsr/") || relative.equals(".payload-version")
+                        || relative.startsWith("logs/") || relative.endsWith(".bak")) continue;
                 File target = new File(staging, relative);
-                if (entry.isDirectory()) {
-                    if (!target.isDirectory() && !target.mkdirs()) {
-                        throw new IOException("无法创建 " + target);
-                    }
-                    continue;
-                }
                 File parent = target.getParentFile();
-                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
-                    throw new IOException("无法创建 " + parent);
-                }
-                try (OutputStream output = new FileOutputStream(target)) {
+                if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("无法创建 " + parent);
+                if (!target.createNewFile()) throw new IOException("压缩包内有重复文件");
+                CRC32 crc = new CRC32();
+                try (InputStream input = zip.getInputStream(entry);
+                     OutputStream output = new FileOutputStream(target)) {
                     int count;
-                    while ((count = zip.read(buffer)) != -1) output.write(buffer, 0, count);
+                    while ((count = input.read(buffer)) != -1) {
+                        total += count;
+                        if (total > MAX_EXTRACTED_BYTES) throw new IOException("解压文件过大");
+                        crc.update(buffer, 0, count);
+                        output.write(buffer, 0, count);
+                    }
                 }
+                if (entry.getCrc() != crc.getValue()) throw new IOException("文件校验失败 " + name);
                 files++;
             }
         }
