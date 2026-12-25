@@ -16,10 +16,19 @@ Flask、Requests、Protobuf 和 dataclasses-json，并通过 Android 前台服�
 最后更新 `latest_version_code` 和 `download_url`。此 APK 起支持远程强制更新；更早的 APK
 需要先手动安装一次。
 
+## 服务端更新
+
+v26 起，“检查更新”读取 `main/update.json` 的 `payload_url`，地址格式为
+`https://…/4.8.5X/build.zip`。配置获取失败时保留当前服务端。更新前会检查版本目录和
+`misc/hotfix.json`，允许同版本修复，拒绝降到内置版本或已安装版本以下。
+旧 APK 首次迁移时会从新版 APK 重新安装服务端，保留 `misc/persistent.json`、
+`misc/freesr-data.json` 和 `logs/`。其他自定义文件请先备份。
+v25 及更早版本请直接安装新版 APK，旧版的“检查更新”可能下载 4.6.5X。
+
 ## 云端编译
 
 1. 将整个目录（必须包含 `build/`）推送到 GitHub 仓库。
-2. 推送到 `termux-fast-startup`、`ppSR-4.6.51-测试UI`、`main` 或 `master` 后会自动触发
+2. 向 `main` 推送应用源码或服务端文件后会自动触发
    **Build standalone Android APK**；也可以在 Actions 页面手动运行。
 3. 构建完成后下载 `ppSR-Standalone-APKs` artifact，其中同时包含 debug 和 release APK。
 
@@ -118,7 +127,7 @@ git diff -- app/src/main/assets/scenes.json
 3. 如果上游改了字段名称或嵌套结构，同步修改 `SceneCatalog.java`；如果改了写入
    `persistent.json` 的字段，同步修改 `ConfigStore.applyScene()`。
 4. 在 `app/build.gradle` 递增 `versionCode`，保证手机可以覆盖安装新版 APK。
-5. 提交并推送到 `ppSR-4.6.51-测试UI`，等待 **Build standalone Android APK**
+5. 提交并推送到 `main`，等待 **Build standalone Android APK**
    工作流通过，再下载新的 `ppSR-Standalone-APKs`。
 6. 真机至少测试一张探索地图和一张花萼战斗地图，并确认
    `Download/ppSR/misc/persistent.json.bak` 已生成且可以恢复。

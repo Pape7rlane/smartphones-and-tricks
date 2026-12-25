@@ -163,7 +163,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.miscButton).setOnClickListener(v -> openMisc());
         findViewById(R.id.liveLogButton).setOnClickListener(v -> showLiveLog());
         findViewById(R.id.checkUpdateButton).setOnClickListener(v -> checkServerPayloadUpdate());
-        applyPayloadLabel();
         findViewById(R.id.fireflySrtoolsButton).setOnClickListener(
                 v -> openWebsite(FIREFLY_SRTOOLS_URL));
         findViewById(R.id.neonteamSrtoolsButton).setOnClickListener(
@@ -570,43 +569,31 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    /** Shows the payload folder name (e.g. 4.7.5X) once a payload has been downloaded. */
-    private void applyPayloadLabel() {
-        String label = getSharedPreferences(PayloadUpdater.PREFS, MODE_PRIVATE)
-                .getString(PayloadUpdater.KEY_LABEL, "");
-        TextView view = findViewById(R.id.versionLabel);
-        if (view != null && !label.isEmpty()) view.setText(label);
-    }
-
     private void checkServerPayloadUpdate() {
-        if (payloadUpdateRunning) return;
+        if (payloadUpdateRunning || !ensureStorageAccess()) return;
         payloadUpdateRunning = true;
         toast(ui(R.string.update_payload_checking));
         startupExecutor.execute(() -> {
-            int files = -1;
-            String error = null;
+            final int count;
+            final String version;
             try {
-                String payloadUrl = "";
-                try {
-                    payloadUrl = ReleaseInfo.fetchAndCache(this).payloadUrl;
-                } catch (Exception ignored) {
-                    // Fall back to the built-in payload URL.
-                }
-                files = PayloadUpdater.update(this, payloadUrl);
+                String url = ReleaseInfo.fetchAndCache(this).payloadUrl;
+                count = PayloadUpdater.update(this, url);
+                version = ServerFiles.installedVersion(this);
             } catch (Exception failure) {
-                String detail = failure.getMessage();
-                error = detail == null ? failure.getClass().getSimpleName() : detail;
+                runOnUiThread(() -> {
+                    payloadUpdateRunning = false;
+                    if (isFinishing() || isDestroyed()) return;
+                    String detail = failure.getMessage();
+                    toast(ui(R.string.update_payload_failed,
+                            detail == null ? failure.getClass().getSimpleName() : detail));
+                });
+                return;
             }
-            int count = files;
-            String message = error;
             runOnUiThread(() -> {
                 payloadUpdateRunning = false;
                 if (isFinishing() || isDestroyed()) return;
-                if (message != null) {
-                    toast(ui(R.string.update_payload_failed, message));
-                    return;
-                }
-                applyPayloadLabel();
+                ((TextView) findViewById(R.id.versionLabel)).setText(version);
                 new AlertDialog.Builder(this)
                         .setTitle(ui(R.string.update_payload_done_title))
                         .setMessage(ui(R.string.update_payload_done, count))
@@ -652,7 +639,10 @@ public class MainActivity extends Activity {
         startupExecutor.execute(() -> {
             try {
                 ServerFiles.install(appContext);
+                String version = ServerFiles.installedVersion(this);
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    ((TextView) findViewById(R.id.versionLabel)).setText(version);
                     storageInitializationInProgress = false;
                     storageInitialized = true;
                     refreshLineup();
@@ -1059,7 +1049,7 @@ public class MainActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
         liveLogDialog = new AlertDialog.Builder(this)
-                .setTitle(ui(R.string.live_log_title))
+                .setTitle(ui(R.string.live_log_title, ((TextView) findViewById(R.id.versionLabel)).getText()))
                 .setView(liveLogScroll)
                 .setNeutralButton(ui(R.string.clear_log), null)
                 .setPositiveButton(ui(R.string.close), null)

@@ -22,9 +22,9 @@ import javax.net.ssl.HttpsURLConnection;
 /** Fetches the public announcement and update metadata without blocking the UI. */
 final class ReleaseInfo {
     static final String CONFIG_URL =
-            "https://raw.githubusercontent.com/Pape7rlane/smartphones-and-tricks/termux-fast-startup/update.json";
+            "https://raw.githubusercontent.com/Pape7rlane/smartphones-and-tricks/main/update.json";
     private static final String PREFS = "release_info";
-    private static final String CACHED_JSON = "cached_json";
+    private static final String CACHED_JSON = "cached_json_main";
     private static final int MAX_CONFIG_BYTES = 64 * 1024;
 
     final long latestVersionCode;

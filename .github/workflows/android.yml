@@ -3,7 +3,7 @@ name: Build standalone Android APK
 on:
   workflow_dispatch:
   push:
-    branches: ["main", "master", "ppSR-4.6.51-测试UI", "ppSR4.6.51-cn", "protobuf-native-test", "termux-fast-startup"]
+    branches: ["main"]
     paths:
       - "app/**"
       - "build/**"
@@ -98,7 +98,7 @@ jobs:
           rm build/misc/classes_pb2.py
           test -s build/misc/classes_pb2.pyc
       - name: Build standalone APKs
-        run: gradle --no-daemon assembleDebug assembleRelease
+        run: gradle --no-daemon testDebugUnitTest assembleDebug assembleRelease
       - name: Verify optimized protobuf payload
         shell: bash
         run: |

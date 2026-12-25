@@ -2,6 +2,9 @@ package com.ppsr.control;
 
 import android.content.Context;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,14 +14,14 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Iterator;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /** Downloads the published server payload zip and swaps it in. */
 final class PayloadUpdater {
-    static final String DEFAULT_ZIP_URL = "https://file.garden/aewBviVxx2XDWgM-/4.6.5X/build.zip";
-    static final String PREFS = "payload_update";
-    static final String KEY_LABEL = "label";
     private static final String ZIP_ROOT = "build/";
     private static final long MAX_ARCHIVE_BYTES = 64L * 1024 * 1024;
 
@@ -26,24 +29,20 @@ final class PayloadUpdater {
 
     /** Downloads and installs the payload; returns how many files were written. */
     static int update(Context context, String url) throws IOException {
-        String source = url == null || url.trim().isEmpty() ? DEFAULT_ZIP_URL : url.trim();
+        String version = PayloadVersion.fromUrl(url, ServerFiles.installedVersion(context));
         File cache = context.getCacheDir();
         File archive = new File(cache, "ppsr-payload.zip");
         File staging = new File(cache, "ppsr-payload");
         try {
-            download(archive, source);
+            download(archive, url);
             deleteTree(staging);
             int files = extract(archive, staging);
             if (!new File(staging, "ppsr.pyc").isFile()
                     || !new File(staging, "game/gameserver.pyc").isFile()) {
                 throw new IOException("压缩包里没有服务器文件");
             }
-            ServerFiles.installFromDirectory(context, staging);
-            String label = labelOf(source);
-            if (!label.isEmpty()) {
-                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                        .putString(KEY_LABEL, label).apply();
-            }
+            verifyHotfix(staging, version);
+            ServerFiles.installFromDirectory(context, staging, version);
             return files;
         } finally {
             archive.delete();
@@ -51,18 +50,23 @@ final class PayloadUpdater {
         }
     }
 
-    /** "…/4.7.5X/build.zip" -> "4.7.5X", used as the version label. */
-    static String labelOf(String url) {
-        String value = url.trim();
-        int end = value.length();
-        while (end > 0 && value.charAt(end - 1) == '/') end--;
-        value = value.substring(0, end);
-        int lastSlash = value.lastIndexOf('/');
-        if (lastSlash <= 0) return "";
-        value = value.substring(0, lastSlash);
-        int previousSlash = value.lastIndexOf('/');
-        String segment = previousSlash < 0 ? value : value.substring(previousSlash + 1);
-        return segment.contains("://") ? "" : segment;
+    // Some upstream packages only ship Windows entries. app_bridge mirrors them to Android.
+    static void verifyHotfix(File staging, String version) throws IOException {
+        File hotfix = new File(staging, "misc/hotfix.json");
+        try {
+            JSONObject entries = new JSONObject(new String(
+                    Files.readAllBytes(hotfix.toPath()), StandardCharsets.UTF_8));
+            Iterator<String> keys = entries.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                if (PayloadVersion.matchesClient(version, key) && entries.optJSONObject(key) != null) {
+                    return;
+                }
+            }
+        } catch (JSONException error) {
+            throw new IOException("服务端 hotfix.json 格式错误", error);
+        }
+        throw new IOException("服务端文件与版本 " + version + " 不匹配");
     }
 
     private static void download(File target, String url) throws IOException {

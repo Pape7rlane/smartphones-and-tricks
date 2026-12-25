@@ -13,7 +13,6 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
 final class ServerFiles {
-    private static final String PAYLOAD_VERSION = "4.8.5X-2";
     private ServerFiles() {}
 
     static File directory(Context context) {
@@ -21,29 +20,34 @@ final class ServerFiles {
                 Environment.DIRECTORY_DOWNLOADS), "ppSR");
     }
 
+    static synchronized String installedVersion(Context context) throws IOException {
+        File marker = new File(directory(context), ".payload-version");
+        if (!marker.isFile()) return "";
+        return PayloadVersion.fromMarker(new String(
+                Files.readAllBytes(marker.toPath()), StandardCharsets.UTF_8));
+    }
+
     static synchronized File install(Context context) throws IOException {
         if (!StorageAccess.isGranted(context)) {
             throw new IOException(UiLanguage.text(context, R.string.storage_access_required));
         }
         File destination = directory(context);
-        File marker = new File(destination, ".payload-version");
-        String installed = marker.isFile()
-                ? new String(Files.readAllBytes(marker.toPath()), StandardCharsets.UTF_8) : "";
-        if (!PAYLOAD_VERSION.equals(installed)) {
+        if (installedVersion(context).isEmpty()) {
             // Wipe the previous payload before copying the new one, so files that
             // the new build no longer ships cannot linger on the device. User data
             // (persistent.json, freesr-data.json) and the log directory survive.
             clearStalePayload(destination, destination);
             copyTree(context, context.getAssets(), "server", destination, destination);
-            Files.deleteIfExists(new File(destination, "misc/classes_pb2.py").toPath());
-            writeFile(marker, PAYLOAD_VERSION.getBytes(StandardCharsets.UTF_8));
+            finishInstall(destination, PayloadVersion.BUNDLED);
         }
         return destination;
     }
 
 
     /** Replaces the installed payload with a directory downloaded from the network. */
-    static synchronized void installFromDirectory(Context context, File source) throws IOException {
+    static synchronized void installFromDirectory(Context context, File source, String version)
+            throws IOException {
+        PayloadVersion.requireCurrentOrNewer(version, installedVersion(context));
         if (!StorageAccess.isGranted(context)) {
             throw new IOException(UiLanguage.text(context, R.string.storage_access_required));
         }
@@ -53,9 +57,15 @@ final class ServerFiles {
         }
         clearStalePayload(destination, destination);
         copyDirectory(source, destination, destination);
-        Files.deleteIfExists(new File(destination, "misc/classes_pb2.py").toPath());
+        finishInstall(destination, version);
+    }
+
+    private static void finishInstall(File destination, String version) throws IOException {
+        if (new File(destination, "misc/classes_pb2.pyc").isFile()) {
+            Files.deleteIfExists(new File(destination, "misc/classes_pb2.py").toPath());
+        }
         writeFile(new File(destination, ".payload-version"),
-                PAYLOAD_VERSION.getBytes(StandardCharsets.UTF_8));
+                PayloadVersion.marker(version).getBytes(StandardCharsets.UTF_8));
     }
 
     private static void copyDirectory(File source, File target, File serverRoot) throws IOException {
