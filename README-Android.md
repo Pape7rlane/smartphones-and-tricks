@@ -25,6 +25,16 @@ v26 起，“检查更新”读取 `main/update.json` 的 `payload_url`，地址
 `misc/freesr-data.json` 和 `logs/`。其他自定义文件请先备份。
 v25 及更早版本请直接安装新版 APK，旧版的“检查更新”可能下载 4.6.5X。
 
+发布同版本热修时，先提交 `build/` 下的修改，再在仓库根目录运行以下命令生成更新包。
+
+```sh
+git archive --format=zip -o payloads/4.8.5X/build.zip HEAD build/
+unzip -p payloads/4.8.5X/build.zip build/misc/hotfix.json | cmp - build/misc/hotfix.json
+```
+
+把更新包提交并推送到 `main`，确认能从 GitHub 下载后，将 `update.json` 中
+`payload_url` 的提交哈希替换为发布该包的提交哈希。这样已安装的 v26 可以直接获取修复。
+
 ## 云端编译
 
 1. 将整个目录（必须包含 `build/`）推送到 GitHub 仓库。
